@@ -1,0 +1,37 @@
+@startuml
+!include https://raw.githubusercontent.com/kirchsth/C4-PlantUML/extended/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title GitHub Monitoring System — C4 Level 2 (Container)
+
+Person(user, "End User", "Queries metrics & visualizations via REST API.")
+Person(devops, "Operator", "Configures and monitors the service.")
+
+System_Ext(github, "GitHub API", "Public GitHub Events API (https://api.github.com/events).")
+
+System_Boundary(docker_compose, "Docker Compose") {
+
+System_Boundary(docker_python, "Python Container") {
+Container(app, "Python Application", "Python", "Requests GitHub events, processes them, stores in MongoDB, and serves metrics via FastAPI.")
+Container(rest, "REST API (FastAPI)", "FastAPI", "Exposes metrics and visualization endpoints to users.")
+}
+
+System_Boundary(docker_database, "MongodDB Container") {
+ContainerDb(db, "MongoDB", "NoSQL Database", "Stores GitHub events and processed metrics.")
+
+}
+}
+
+Rel(user, rest, "Requests metrics & visualizations", "HTTPS/JSON")
+Rel(devops, app, "Configures repositories, time windows & runtime settings")
+Rel(app, github, "Requests and filters events (WatchEvent, PullRequestEvent, IssuesEvent)", "HTTPS")
+Rel_Back(app, github , "Delivers event payloads", "JSON")
+Rel(app, db, "Stores events & metrics", "BSON/Queries")
+Rel(rest, db, "Reads aggregated metrics", "Queries")
+
+UpdateElementStyle(app, $bgColor="Cornsilk", $borderColor="Black", $fontColor="Black")
+UpdateElementStyle(db, $bgColor="LightCyan", $borderColor="Black", $fontColor="Black")
+UpdateElementStyle(rest, $bgColor="LightYellow", $borderColor="Black", $fontColor="Black")
+
+@enduml

@@ -1,0 +1,83 @@
+@startuml
+
+title CRM Order Management System - C4 - Class Diagram
+
+
+class github_request
+
+note left of github_request
+  startpoint calling and
+  saving GithubRequest API
+end note
+
+class main {
++avg_time_repository()
++total_events_by_offset()
++total_events_by_image()
+}
+
+note left of main
+  startpoint of FastApi
+  automatically starts
+  on container startup
+end note
+
+
+
+class GitHubService {
+ + start()
+}
+
+' Exceptions
+exception GithubException
+exception GithubRateLimitExceededException
+
+' Models
+metaclass GithubEventModel {
+ +  events: list[dict]
+ +  filtered_events: list[dict]
+ +  links: dict
+ +  e_tag: str
+ +  poll_interval: int
+ +  rate_limit: int
+ +  rate_limit_remaining: int
+ +  rate_limit_reset: int
+
+}
+
+
+class GitHubClient {
+ +  BASE_URL: str
+ +  create_client()
+}
+class GithubQueryEvent {
+ + has_unchanged_content()
+ + request()
+}
+
+class GithubEventRepository {
+ + add_multiple()
+ + find_by_repository_name()
+ + find_by_pull_request_count()
+ + find_by_date_offset()
+}
+
+class MongoConnector {
+ + connect()
+}
+
+
+
+main --> GithubEventRepository
+GithubEventRepository <-- MongoConnector
+
+github_request --> GitHubService
+GitHubService --> GithubQueryEvent
+GithubEventModel --> GithubQueryEvent
+GithubQueryEvent --> GitHubClient
+GithubQueryEvent -> GithubException
+GithubQueryEvent -> GithubRateLimitExceededException
+GithubQueryEvent -[hidden]left- GithubException
+
+GitHubService --> GithubEventRepository
+@enduml

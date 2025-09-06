@@ -1,0 +1,40 @@
+@startuml
+!include https://raw.githubusercontent.com/kirchsth/C4-PlantUML/extended/C4_Container.puml
+
+LAYOUT_WITH_LEGEND()
+
+title GitHub Monitoring System — C4 Level 3 (Components in Python Application)
+
+Person(user, "End User", "Queries metrics & visualizations via REST API.")
+Person(devops, "Operator", "Configures and monitors the service.")
+System_Ext(github, "GitHub API", "Public GitHub Events API (https://api.github.com/events).")
+ContainerDb(db, "MongoDB", "NoSQL Database", "Stores GitHub events and processed metrics.")
+
+
+
+Container_Boundary(app, "Python Application Docker Container") {
+Container(request, "API - Github", "Python Module", "Connects to GitHub API, fetches WatchEvent, PullRequestEvent, and IssuesEvent.")
+Container(processor, "Service - Github", "Python Module", "Filters events before storing.")
+Container(storage, "Repository", "Python Module", "Handles interaction with MongoDB (insert, update, query).")
+Container(metrics, "Metrics Calculator", "Python Module", "Computes average PR times, event counts by type & offset.")
+Container(rest, "REST API (FastAPI)", "FastAPI", "Exposes metrics and visualization endpoints to users.")
+}
+
+Rel(user, rest, "Requests metrics & visualizations", "HTTPS/JSON")
+Rel(devops, request, "Configures repository filters & runtime settings")
+Rel(request, github, "Fetches events", "HTTPS")
+Rel_Back(request ,github , "Delivers event payloads", "JSON")
+Rel(request, processor, "Sends raw events")
+Rel(processor, storage, "Stores cleaned events", "BSON")
+Rel(metrics, storage, "Reads events/aggregates", "Queries")
+Rel(rest, metrics, "Fetches metrics for API requests")
+
+Rel(storage, db, "Persists events & aggregates")
+
+UpdateElementStyle(request, $bgColor="MistyRose")
+UpdateElementStyle(processor, $bgColor="LightYellow")
+UpdateElementStyle(storage, $bgColor="LightCyan")
+UpdateElementStyle(metrics, $bgColor="LightGreen")
+UpdateElementStyle(viz, $bgColor="Lavender")
+
+@enduml

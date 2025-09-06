@@ -1,0 +1,20 @@
+@startuml
+!include https://raw.githubusercontent.com/kirchsth/C4-PlantUML/extended/C4_Container.puml
+
+
+title GitHub Monitoring System — C4 Level 1 (System Context)
+LAYOUT_WITH_LEGEND()
+
+Person(user, "End User", "Queries metrics & visualizations via REST API.")
+Person(devops, "Operator", "Configures and monitors the service.")
+
+System(system, "GitHub Monitoring System", "Python service that gets selected GitHub events and exposes metrics via REST.")
+System_Ext(github, "GitHub API", "Public GitHub Events API (https://api.github.com/events).")
+
+
+Rel(user, system, "Requests metrics & visualizations", "HTTPS/JSON (REST)")
+Rel(devops, system, "Configures repositories, time windows & runtime settings")
+Rel(system, github, "Requests and filters events (WatchEvent, PullRequestEvent, IssuesEvent)", "HTTPS")
+Rel_Back(system, github, "Delivers event payloads", "JSON")
+
+@enduml

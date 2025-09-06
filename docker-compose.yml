@@ -1,0 +1,22 @@
+services:
+  github_streamer:
+    build:
+      context: .
+    volumes:
+      - .:/opt/project
+    environment:
+      - PYTHONPATH=/opt/project/src:/opt/project:/opt/project/pipelines
+    ports:
+      - ${PORT}:8000
+  mongo:
+    image: mongo:8.0 
+    container_name: mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - ./mongo-data:/data/db
+      - ./mongo-config:/data/configdb
